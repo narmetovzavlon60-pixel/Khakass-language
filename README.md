@@ -1,1 +1,0 @@
-# Khakass-language
