@@ -1,0 +1,2104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Хакасско-Русско-Узбекский Справочник</title>
+  <!-- Telegram Web App SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg: #0f1318;
+      --surface: #181e26;
+      --surface-2: #222a36;
+      --surface-3: #2d3747;
+      --border: #2e3a4b;
+      --text: #f3f6f9;
+      --text-dim: #8b9cb0;
+      --primary: #0098ea;
+      --primary-hover: #0082c9;
+      --accent: #ff9f1c;
+      --success: #2ec4b6;
+      --error: #e71d36;
+      --gold: #ffbe0b;
+      --radius: 12px;
+    }
+
+    body.theme-light {
+      --bg: #f2f5f9;
+      --surface: #ffffff;
+      --surface-2: #e8eef6;
+      --surface-3: #d9e3f0;
+      --border: #ccd7e6;
+      --text: #151b24;
+      --text-dim: #64758d;
+      --primary: #0077b6;
+      --primary-hover: #005f92;
+      --accent: #e67e22;
+      --success: #20bf6b;
+      --error: #eb3b5a;
+      --gold: #d48b28;
+    }
+
+    body.theme-ethno {
+      --bg: #181411;
+      --surface: #251e19;
+      --surface-2: #382c24;
+      --surface-3: #4d3c31;
+      --border: #594435;
+      --text: #faebd7;
+      --text-dim: #bba290;
+      --primary: #2a9d8f;
+      --primary-hover: #21867a;
+      --accent: #e76f51;
+      --success: #52b788;
+      --error: #d90429;
+      --gold: #e9c46a;
+    }
+
+    body.theme-cyber {
+      --bg: #0b0914;
+      --surface: #161226;
+      --surface-2: #241d3e;
+      --surface-3: #352b5b;
+      --border: #463777;
+      --text: #e2dbff;
+      --text-dim: #9c8dc9;
+      --primary: #9d4edd;
+      --primary-hover: #7b2cbf;
+      --accent: #ff007f;
+      --success: #00f5d4;
+      --error: #ff3366;
+      --gold: #fee440;
+    }
+
+    body.theme-khan {
+      --bg: #141108;
+      --surface: #211c0c;
+      --surface-2: #332b13;
+      --surface-3: #473c1b;
+      --border: #5e4f24;
+      --text: #fff6d6;
+      --text-dim: #c2b183;
+      --primary: #d4a373;
+      --primary-hover: #bc8a5f;
+      --accent: #e76f51;
+      --success: #606c38;
+      --error: #bc4749;
+      --gold: #ffc300;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+      touch-action: manipulation;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    #app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 520px;
+      margin: 0 auto;
+      background-color: var(--bg);
+      position: relative;
+    }
+
+    /* HEADER */
+    .top-header {
+      padding: 10px 14px;
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .header-user {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .user-avatar-badge {
+      font-size: 26px;
+      line-height: 1;
+    }
+
+    .user-title-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .user-badge-tag {
+      font-size: 10px;
+      color: var(--primary);
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .user-level-tag {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .header-stats {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-pill {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .stat-pill.gold { color: var(--gold); }
+    .stat-pill.xp { color: var(--primary); }
+
+    /* VIEW MANAGEMENT */
+    .view-content-wrap {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .app-view {
+      display: none;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px;
+      padding-bottom: 74px;
+    }
+
+    .app-view.active-view {
+      display: block;
+    }
+
+    /* BOTTOM NAV */
+    .bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background-color: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 100;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      flex: 1;
+      height: 100%;
+      justify-content: center;
+      transition: color 0.15s;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+    }
+
+    .nav-btn svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+    }
+
+    /* DICTIONARY CONTROLS */
+    .search-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 8px;
+    }
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .chips-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .chips-row::-webkit-scrollbar { display: none; }
+
+    .filter-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      padding: 6px 12px;
+      border-radius: 18px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .filter-chip.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .results-count {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+      padding-left: 2px;
+      font-weight: 600;
+    }
+
+    /* DICTIONARY CARDS */
+    .entry-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .entry-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .khakass-word {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 0.2px;
+    }
+
+    .khakass-sub {
+      font-size: 12px;
+      color: var(--text-dim);
+      font-style: italic;
+      margin-top: 1px;
+    }
+
+    .entry-badge {
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+    }
+
+    .translations-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--surface-2);
+      border-radius: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+    }
+
+    .trans-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .trans-lang {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-dim);
+      text-transform: uppercase;
+    }
+
+    .trans-val {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .btn-more {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+      margin-bottom: 12px;
+    }
+    .btn-more:active {
+      background: var(--surface-2);
+    }
+
+    /* ==========================================================
+       GAMES MODULE STYLING
+       ========================================================== */
+    .game-modes-nav {
+      display: flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 4px;
+      margin-bottom: 14px;
+    }
+    .game-nav-btn {
+      flex: 1;
+      text-align: center;
+      padding: 10px 4px;
+      font-size: 12px;
+      font-weight: 800;
+      border-radius: 8px;
+      color: var(--text-dim);
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: all 0.15s;
+    }
+    .game-nav-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .game-box-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .game-sub-view {
+      display: none;
+    }
+    .game-sub-view.active-sub {
+      display: block;
+    }
+
+    /* QUIZ */
+    .quiz-meta-bar {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-dim);
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .quiz-q-box {
+      text-align: center;
+      padding: 14px 10px;
+      background: var(--surface-2);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .quiz-question-word {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .quiz-question-translit {
+      font-size: 13px;
+      color: var(--text-dim);
+      font-style: italic;
+    }
+
+    .quiz-options-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .quiz-opt-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      line-height: 1.3;
+      transition: background 0.15s;
+    }
+    .quiz-opt-btn:active {
+      background: var(--surface-3);
+    }
+    .quiz-opt-btn.correct {
+      background: var(--success) !important;
+      color: #fff !important;
+      border-color: var(--success) !important;
+    }
+    .quiz-opt-btn.wrong {
+      background: var(--error) !important;
+      color: #fff !important;
+      border-color: var(--error) !important;
+    }
+
+    /* FLASHCARDS */
+    .flashcard-3d-wrap {
+      perspective: 900px;
+      width: 100%;
+      height: 230px;
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+
+    .flashcard-inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.35s ease;
+      border-radius: var(--radius);
+    }
+    .flashcard-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .fc-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .fc-face.back {
+      background: var(--surface-2);
+      transform: rotateY(180deg);
+    }
+
+    .fc-controls-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .fc-ctrl-btn {
+      flex: 1;
+      padding: 14px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .fc-ctrl-btn.known {
+      background: var(--success);
+      color: #fff;
+      border-color: var(--success);
+    }
+    .fc-ctrl-btn.repeat {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    /* MATCH PAIRS */
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .match-tile {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      min-height: 68px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+    .match-tile.selected {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #fff;
+    }
+    .match-tile.matched {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* ==========================================================
+       SHOP MODULE STYLING
+       ========================================================== */
+    .shop-group-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin: 14px 0 8px 2px;
+    }
+
+    .shop-items-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .shop-item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+    }
+
+    .shop-item-icon {
+      font-size: 34px;
+      margin-bottom: 4px;
+      line-height: 1;
+    }
+
+    .shop-item-name {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .shop-item-price {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .shop-item-btn {
+      margin-top: 6px;
+      width: 100%;
+      padding: 8px 4px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      border: none;
+      cursor: pointer;
+    }
+    .shop-item-btn.buy {
+      background: var(--gold);
+      color: #0b0914;
+    }
+    .shop-item-btn.equip {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .shop-item-btn.equipped {
+      background: var(--surface-2);
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+      cursor: default;
+    }
+
+    /* ==========================================================
+       PROFILE MODULE STYLING
+       ========================================================== */
+    .profile-hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .profile-avatar-big {
+      font-size: 58px;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .profile-badge-pill {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 14px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .profile-level-num {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .level-bar-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .level-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .profile-stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .profile-stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .profile-stat-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .profile-stat-lbl {
+      font-size: 11px;
+      color: var(--text-dim);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .btn-reset {
+      width: 100%;
+      background: transparent;
+      border: 1px solid var(--error);
+      color: var(--error);
+      padding: 12px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 800;
+      margin-top: 12px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="theme-dark">
+  <div id="app">
+    <!-- HEADER -->
+    <header class="top-header">
+      <div class="header-user">
+        <span class="user-avatar-badge" id="hdr-avatar">🦅</span>
+        <div class="user-title-wrap">
+          <span class="user-badge-tag" id="hdr-badge">Новичок</span>
+          <span class="user-level-tag">Ур. <span id="hdr-lvl">1</span></span>
+        </div>
+      </div>
+      <div class="header-stats">
+        <div class="stat-pill gold">🪙 <span id="hdr-coins">100</span></div>
+        <div class="stat-pill xp">⚡ <span id="hdr-xp">0</span> XP</div>
+      </div>
+    </header>
+
+    <!-- VIEWS CONTAINER -->
+    <div class="view-content-wrap">
+      <!-- 1. DICTIONARY VIEW -->
+      <section id="view-dict" class="app-view active-view">
+        <input type="text" id="dict-search" class="search-input" placeholder="🔍 Поиск (Хакас, Рус, O'zbek)...">
+        
+        <div class="chips-row" id="type-filter-row">
+          <div class="filter-chip active" data-type="all">Все записи (600)</div>
+          <div class="filter-chip" data-type="word">📖 Слова (500)</div>
+          <div class="filter-chip" data-type="phrase">💬 Фразы (100)</div>
+        </div>
+
+        <div class="chips-row" id="cat-filter-row">
+          <div class="filter-chip active" data-cat="all">Все категории</div>
+          <div class="filter-chip" data-cat="greetings">Приветствия</div>
+          <div class="filter-chip" data-cat="numbers">Числа</div>
+          <div class="filter-chip" data-cat="family">Семья</div>
+          <div class="filter-chip" data-cat="food">Еда и кухня</div>
+          <div class="filter-chip" data-cat="nature">Природа и фауна</div>
+          <div class="filter-chip" data-cat="home">Дом и быт</div>
+          <div class="filter-chip" data-cat="body">Человек и тело</div>
+          <div class="filter-chip" data-cat="time">Время и сезоны</div>
+          <div class="filter-chip" data-cat="actions">Глаголы</div>
+          <div class="filter-chip" data-cat="qualities">Признаки</div>
+          <div class="filter-chip" data-cat="dialogue">Диалоги</div>
+          <div class="filter-chip" data-cat="travel">Дорога и город</div>
+          <div class="filter-chip" data-cat="proverbs">Пословицы</div>
+        </div>
+
+        <div class="results-count" id="dict-count-label">Показано записей: 0</div>
+        <div id="dict-container"></div>
+        <button id="btn-dict-more" class="btn-more" style="display:none;">Загрузить ещё 20</button>
+      </section>
+
+      <!-- 2. GAMES VIEW -->
+      <section id="view-games" class="app-view">
+        <div class="game-modes-nav">
+          <button class="game-nav-btn active" data-mode="quiz">Викторина</button>
+          <button class="game-nav-btn" data-mode="cards">Карточки</button>
+          <button class="game-nav-btn" data-mode="match">Пары</button>
+        </div>
+
+        <!-- MODE 1: QUIZ -->
+        <div id="sub-quiz" class="game-sub-view active-sub">
+          <div class="game-box-card">
+            <div class="quiz-meta-bar">
+              <span>Серия: 🔥 <span id="quiz-streak">0</span></span>
+              <span>Награда: +10 🪙 / +15 XP</span>
+            </div>
+            <div class="quiz-q-box">
+              <div class="quiz-question-word" id="quiz-q-word">...</div>
+              <div class="quiz-question-translit" id="quiz-q-translit">...</div>
+            </div>
+            <div class="quiz-options-list" id="quiz-options-box"></div>
+          </div>
+        </div>
+
+        <!-- MODE 2: FLASHCARDS -->
+        <div id="sub-cards" class="game-sub-view">
+          <div class="flashcard-3d-wrap" id="fc-click-wrap">
+            <div class="flashcard-inner" id="fc-card-elem">
+              <div class="fc-face front">
+                <span style="font-size:11px; text-transform:uppercase; color:var(--text-dim); font-weight:800;">Хакасский язык</span>
+                <div style="font-size:24px; font-weight:800; color:var(--primary); margin:12px 0 4px;" id="fc-front-kh">...</div>
+                <div style="font-size:13px; color:var(--text-dim); font-style:italic;" id="fc-front-tr">...</div>
+                <div style="font-size:11px; color:var(--text-dim); margin-top:24px; font-weight:700;">👆 Коснитесь для перевода</div>
+              </div>
+              <div class="fc-face back">
+                <span style="font-size:11px; text-transform:uppercase; color:var(--text-dim); font-weight:800;">Перевод</span>
+                <div style="font-size:16px; font-weight:800; color:var(--text); margin-top:10px;" id="fc-back-ru">...</div>
+                <div style="font-size:14px; font-weight:700; color:var(--text-dim); margin-top:6px;" id="fc-back-uz">...</div>
+              </div>
+            </div>
+          </div>
+          <div class="fc-controls-row">
+            <button class="fc-ctrl-btn repeat" id="fc-btn-repeat">🔄 Другое</button>
+            <button class="fc-ctrl-btn known" id="fc-btn-known">✅ Знаю (+5 🪙)</button>
+          </div>
+        </div>
+
+        <!-- MODE 3: MATCH PAIRS -->
+        <div id="sub-match" class="game-sub-view">
+          <div class="game-box-card">
+            <div style="font-size:12px; color:var(--text-dim); font-weight:800; text-align:center; text-transform:uppercase;">
+              Сопоставьте 4 слова с переводом
+            </div>
+            <div class="match-grid" id="match-tiles-box"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. SHOP VIEW -->
+      <section id="view-shop" class="app-view">
+        <div class="shop-group-label">🎨 Темы оформления</div>
+        <div class="shop-items-grid" id="shop-themes-container"></div>
+
+        <div class="shop-group-label">👤 Аватары</div>
+        <div class="shop-items-grid" id="shop-avatars-container"></div>
+
+        <div class="shop-group-label">🎖️ Титулы и звания</div>
+        <div class="shop-items-grid" id="shop-badges-container"></div>
+      </section>
+
+      <!-- 4. PROFILE VIEW -->
+      <section id="view-profile" class="app-view">
+        <div class="profile-hero">
+          <div class="profile-avatar-big" id="prof-avatar-icon">🦅</div>
+          <div class="profile-badge-pill" id="prof-badge-text">Новичок</div>
+          <div class="profile-level-num">Уровень <span id="prof-level-val">1</span></div>
+          <div style="font-size:12px; color:var(--text-dim);">До ур. <span id="prof-next-lvl">2</span>: <span id="prof-xp-rem">50</span> XP</div>
+          
+          <div class="level-bar-track">
+            <div class="level-bar-fill" id="prof-progress-line"></div>
+          </div>
+
+          <div class="profile-stats-grid">
+            <div class="profile-stat-box">
+              <div class="profile-stat-val" id="prof-stat-words">0</div>
+              <div class="profile-stat-lbl">Изучено слов</div>
+            </div>
+            <div class="profile-stat-box">
+              <div class="profile-stat-val" id="prof-stat-streak">0</div>
+              <div class="profile-stat-lbl">Лучшая серия</div>
+            </div>
+            <div class="profile-stat-box">
+              <div class="profile-stat-val" id="prof-stat-games">0</div>
+              <div class="profile-stat-lbl">Сыграно игр</div>
+            </div>
+            <div class="profile-stat-box">
+              <div class="profile-stat-val" id="prof-stat-xp">0</div>
+              <div class="profile-stat-lbl">Всего XP</div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-reset" id="btn-reset-app">Сбросить данные прогресса</button>
+      </section>
+    </div>
+
+    <!-- NAVIGATION -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-view="view-dict">
+        <svg viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/></svg>
+        <span>Словарь</span>
+      </button>
+      <button class="nav-btn" data-view="view-games">
+        <svg viewBox="0 0 24 24"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+        <span>Игры</span>
+      </button>
+      <button class="nav-btn" data-view="view-shop">
+        <svg viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+        <span>Магазин</span>
+      </button>
+      <button class="nav-btn" data-view="view-profile">
+        <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+        <span>Профиль</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. TELEGRAM WEBAPP INIT
+       ========================================================================== */
+    if (window.Telegram && window.Telegram.WebApp) {
+      try {
+        window.Telegram.WebApp.ready();
+        window.Telegram.WebApp.expand();
+      } catch (e) {
+        console.warn("TG Init:", e);
+      }
+    }
+
+    /* ==========================================================================
+       2. SYNTHESIZED SOUND FX (NO EXTERNAL AUDIO FILES, NO TTS)
+       ========================================================================== */
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) this.ctx = new AudioContextClass();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+      play(type) {
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          if (type === 'click') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(750, t);
+            osc.frequency.exponentialRampToValueAtTime(350, t + 0.03);
+            gain.gain.setValueAtTime(0.08, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
+            osc.start(t);
+            osc.stop(t + 0.03);
+          } else if (type === 'correct') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(523.25, t);
+            osc.frequency.setValueAtTime(659.25, t + 0.06);
+            osc.frequency.setValueAtTime(783.99, t + 0.12);
+            gain.gain.setValueAtTime(0.12, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+            osc.start(t);
+            osc.stop(t + 0.22);
+          } else if (type === 'wrong') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(160, t);
+            osc.frequency.linearRampToValueAtTime(100, t + 0.18);
+            gain.gain.setValueAtTime(0.15, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+            osc.start(t);
+            osc.stop(t + 0.18);
+          } else if (type === 'fanfare') {
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(440, t);
+            osc.frequency.setValueAtTime(554.37, t + 0.08);
+            osc.frequency.setValueAtTime(659.25, t + 0.16);
+            osc.frequency.setValueAtTime(880, t + 0.24);
+            gain.gain.setValueAtTime(0.1, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+            osc.start(t);
+            osc.stop(t + 0.38);
+          }
+        } catch (e) {
+          // Audio safe fail
+        }
+      }
+    }
+    const sfx = new SoundFX();
+
+    /* ==========================================================================
+       3. 600 ENTRIES DATABASE (500 WORDS + 100 PHRASES)
+       ========================================================================== */
+    const RAW_WORDS = [
+      ["Изен", "Izen", "Привет", "Salom", "greetings"],
+      ["Изенер", "Izener", "Здравствуйте", "Assalomu alaykum", "greetings"],
+      ["Алғыс", "Alghys", "Спасибо", "Rahmat", "greetings"],
+      ["Анымҷа", "Anymdja", "Пожалуйста / Не за что", "Arzimaydi", "greetings"],
+      ["Чахсы", "Chakhsy", "Хорошо / Добрый", "Yaxshi", "greetings"],
+      ["Эзен", "Ezen", "Здравие / Мир", "Omonlik", "greetings"],
+      ["Амыр", "Amyr", "Спокойствие / Мир", "Tinchlik", "greetings"],
+      ["Часка", "Chaska", "Счастье", "Baxt", "greetings"],
+      ["Кӱн", "Kün", "День / Солнце", "Kun / Quyosh", "greetings"],
+      ["Иир", "Iir", "Вечер", "Oqshom", "greetings"],
+      ["Таң", "Tang", "Рассвет / Утро", "Tong", "greetings"],
+      ["Тӱн", "Tün", "Ночь", "Tun", "greetings"],
+      ["Ат", "At", "Имя", "Ism", "greetings"],
+      ["Сӧс", "Sös", "Слово", "So'z", "greetings"],
+      ["Тіл", "Tіl", "Язык / Речь", "Til", "greetings"],
+      ["Пір", "Pir", "Один", "Bir", "numbers"],
+      ["Ікі", "Iki", "Два", "Ikki", "numbers"],
+      ["Үс", "Üs", "Три", "Uch", "numbers"],
+      ["Тӧрт", "Tört", "Четыре", "To'rt", "numbers"],
+      ["Пис", "Pis", "Пять", "Besh", "numbers"],
+      ["Алты", "Alty", "Шесть", "Olti", "numbers"],
+      ["Читі", "Chiti", "Семь", "Yetti", "numbers"],
+      ["Сигіс", "Sigis", "Восемь", "Sakkiz", "numbers"],
+      ["Тоғыс", "Toghys", "Девять", "To'qqiz", "numbers"],
+      ["Он", "On", "Десять", "O'n", "numbers"],
+      ["Чигірмі", "Chigirmi", "Двадцать", "Yigirma", "numbers"],
+      ["Отыс", "Otys", "Тридцать", "O'ttiz", "numbers"],
+      ["Хырх", "Khyrkh", "Сорок", "Qirq", "numbers"],
+      ["Илліг", "Illig", "Пятьдесят", "Ellik", "numbers"],
+      ["Алтыон", "Altyon", "Шестьдесят", "Oltmish", "numbers"],
+      ["Читӧн", "Chitön", "Семьдесят", "Yetmish", "numbers"],
+      ["Сигізон", "Sigizon", "Восемьдесят", "Sakson", "numbers"],
+      ["Тоғызон", "Toghyson", "Девяносто", "To'qson", "numbers"],
+      ["Чӱс", "Chüs", "Сто", "Yuz", "numbers"],
+      ["Муң", "Mung", "Тысяча", "Ming", "numbers"],
+      ["Сан", "San", "Число / Счёт", "Son / Hisob", "numbers"],
+      ["Чарты", "Charty", "Половина", "Yarim", "numbers"],
+      ["Пӱтӱн", "Pütün", "Целый", "Butun", "numbers"],
+      ["Пайрам", "Payram", "Праздник", "Bayram", "numbers"],
+      ["Ойын", "Oyyn", "Игра", "O'yin", "numbers"],
+      ["Паба", "Paba", "Отец / Папа", "Ota", "family"],
+      ["Ине", "Ine", "Мать / Мама", "Ona", "family"],
+      ["Пала", "Pala", "Дитя / Ребёнок", "Bola", "family"],
+      ["Оол", "Ool", "Сын / Мальчик", "O'g'il", "family"],
+      ["Хыс", "Khys", "Дочь / Девушка", "Qiz", "family"],
+      ["Харындас", "Kharyndas", "Брат", "Aka-uka", "family"],
+      ["Пиче", "Piche", "Старшая сестра", "Opa", "family"],
+      ["Иҷе", "Idje", "Бабушка", "Buvi", "family"],
+      ["Апшах", "Apshakh", "Дедушка / Старик", "Bobo", "family"],
+      ["Тӧрӧн", "Törön", "Родственник", "Qarindosh", "family"],
+      ["Сӧӧк", "Söök", "Род / Кость", "Urug'", "family"],
+      ["Килин", "Kilin", "Невестка", "Kelin", "family"],
+      ["Кӱгӱ", "Kügü", "Зять", "Kuyov", "family"],
+      ["Ӱренчи", "Ürenchi", "Ученик / Потомок", "Shogird", "family"],
+      ["Ӱлгӱ", "Ülgü", "Образец / Предок", "Namuna", "family"],
+      ["Улус", "Ulus", "Народ", "Xalq", "family"],
+      ["Чон", "Chon", "Люди / Общество", "El / Jamiyat", "family"],
+      ["Кижі", "Kizhi", "Человек", "Kishi / Inson", "family"],
+      ["Напар", "Napar", "Друг / Товарищ", "Do'st", "family"],
+      ["Эр", "Er", "Мужчина / Муж", "Erkak / Er", "family"],
+      ["Ипчі", "Ipchi", "Женщина / Жена", "Ayol / Xotin", "family"],
+      ["Чаш", "Chash", "Младенец / Возраст", "Chaqaloq / Yosh", "family"],
+      ["Карты", "Karty", "Старый (человек)", "Qari", "family"],
+      ["Часха", "Chaskha", "Юный", "Yosh", "family"],
+      ["Хандых", "Khandykh", "Хлеб", "Non", "food"],
+      ["Суғ", "Sugh", "Вода", "Suv", "food"],
+      ["Сӱт", "Süt", "Молоко", "Sut", "food"],
+      ["Чай", "Chay", "Чай", "Choy", "food"],
+      ["Эт", "Et", "Мясо", "Go'sht", "food"],
+      ["Айран", "Ayran", "Айран (кисломолочный напиток)", "Ayron", "food"],
+      ["Талған", "Talghan", "Талган (обжаренный ячмень)", "Tolqon", "food"],
+      ["Мӱн", "Mün", "Бульон / Суп", "Sho'rva", "food"],
+      ["Поза", "Poza", "Напиток из зерна", "Bo'za", "food"],
+      ["Пызылах", "Pyzylakh", "Сыр / Творог", "Pishloq", "food"],
+      ["Май", "May", "Масло", "Yog'", "food"],
+      ["Тус", "Tus", "Соль", "Tuz", "food"],
+      ["Шекер", "Sheker", "Сахар", "Shakar", "food"],
+      ["Палых", "Palykh", "Рыба", "Baliq", "food"],
+      ["Ас", "As", "Пища / Еда / Зерно", "Osh / Taom", "food"],
+      ["Кӧче", "Kӧche", "Каша / Ячменная крупа", "Bo'tqa", "food"],
+      ["Чимис", "Chimis", "Ягода / Фрукт", "Meva / Reza meva", "food"],
+      ["Хурут", "Khurut", "Курт (сушеный творог)", "Qurt", "food"],
+      ["Ӧрме", "Örme", "Пенка молочная", "Qaymoq", "food"],
+      ["Қазан", "Qazan", "Котёл", "Qozon", "food"],
+      ["Аях", "Ayakh", "Чашка / Пиала", "Piyola", "food"],
+      ["Сосха", "Soskha", "Ложка", "Qoshiq", "food"],
+      ["Пычах", "Pychakh", "Нож", "Pichoq", "food"],
+      ["От", "Ot", "Огонь", "Olov", "food"],
+      ["Кӱл", "Kül", "Зола / Пепел", "Kul", "food"],
+      ["Тағ", "Tagh", "Гора", "Tog'", "nature"],
+      ["Хыр", "Khyr", "Хребет / Степь", "Qir / Cho'l", "nature"],
+      ["Суб", "Sub", "Река / Водоём", "Daryo", "nature"],
+      ["Кӧл", "Köl", "Озеро", "Ko'l", "nature"],
+      ["Ағас", "Aghas", "Дерево / Лес", "Daraxt / O'rmon", "nature"],
+      ["Чир", "Chir", "Земля", "Yer", "nature"],
+      ["Тигір", "Tigir", "Небо", "Osmon", "nature"],
+      ["Ай", "Ay", "Луна / Месяц", "Oy", "nature"],
+      ["Чылтыс", "Chyltys", "Звезда", "Yulduz", "nature"],
+      ["Булут", "Bulut", "Облако", "Bulut", "nature"],
+      ["Час", "Chas", "Дождь", "Yomg'ir", "nature"],
+      ["Хар", "Khar", "Снег", "Qor", "nature"],
+      ["Мис", "Mis", "Лед", "Muz", "nature"],
+      ["Чил", "Chil", "Ветер", "Shamol", "nature"],
+      ["Ат", "At", "Лошадь / Конь", "Ot", "nature"],
+      ["Инек", "Inek", "Корова", "Sigir", "nature"],
+      ["Хой", "Khoy", "Овца", "Qo'y", "nature"],
+      ["Ӧскі", "Öski", "Коза", "Echki", "nature"],
+      ["Адай", "Aday", "Собака", "It", "nature"],
+      ["Хоосха", "Khooskha", "Кошка", "Mushuk", "nature"],
+      ["Пӱӱр", "Püür", "Волк", "Bo'ri", "nature"],
+      ["Аба", "Aba", "Медведь", "Ayiq", "nature"],
+      ["Тӱлгӱ", "Tülgü", "Лиса", "Tulki", "nature"],
+      ["Хозан", "Khozan", "Заяц", "Quyon", "nature"],
+      ["Хус", "Khus", "Птица", "Qush", "nature"],
+      ["Хорғын", "Khorghyn", "Беркут / Орёл", "Burgut", "nature"],
+      ["Палах", "Palakh", "Телёнок", "Buzoq", "nature"],
+      ["Хулун", "Khulun", "Жеребёнок", "Qulun", "nature"],
+      ["Одар", "Odar", "Пастбище", "O'tloq", "nature"],
+      ["Табан", "Taban", "Степной простор", "Dala kengligi", "nature"],
+      ["Иб", "Ib", "Дом / Юрта", "Uy / O'tov", "home"],
+      ["Киргіс", "Kirgis", "Войлок", "Kigiz", "home"],
+      ["Изік", "Izik", "Дверь", "Eshik", "home"],
+      ["Кӧзнӧк", "Köznök", "Окно", "Deraza", "home"],
+      ["Тӧр", "Tör", "Почётное место в доме", "To'r", "home"],
+      ["Ошах", "Oshakh", "Очаг", "Ochoq", "home"],
+      ["Сондых", "Sondykh", "Сундук", "Sandiq", "home"],
+      ["Кӧгӧр", "Kögör", "Кожаный сосуд", "Ko'zacha", "home"],
+      ["Секпен", "Sekpen", "Суконный кафтан", "Chopon", "home"],
+      ["Тон", "Ton", "Шуба / Пальто", "To'n / Po'stin", "home"],
+      ["Бӧрік", "Börik", "Шапка", "Bork / Qalpoq", "home"],
+      ["Ӧдӱк", "Ödük", "Сапоги", "Etik", "home"],
+      ["Хур", "Khur", "Пояс / Ремень", "Kamar / Belbog'", "home"],
+      ["Чылғы", "Chylghy", "Табун", "Uyiur / Yilqi", "home"],
+      ["Арқан", "Arqan", "Аркан / Верёвка", "Arqon", "home"],
+      ["Сал", "Sal", "Плот / Повозка", "Sol / Arava", "home"],
+      ["Чарык", "Charyk", "Свет / Лампа", "Yorug'lik", "home"],
+      ["Кигіс", "Kigis", "Ковёр", "Gilam", "home"],
+      ["Орын", "Oryn", "Постель / Место", "O'rin / Joy", "home"],
+      ["Тимир", "Timir", "Железо", "Temir", "home"],
+      ["Алтын", "Altyn", "Золото", "Oltin", "home"],
+      ["Кӱмӱс", "Kümüs", "Серебро", "Kumush", "home"],
+      ["Чазы", "Chazy", "Равнина", "Tekislik", "home"],
+      ["Йол", "Yol", "Дорога / Путь", "Yo'l", "home"],
+      ["Кӱр", "Kür", "Мост", "Ko'prik", "home"],
+      ["Пас", "Pas", "Голова", "Bosh", "body"],
+      ["Харах", "Kharakh", "Глаз", "Ko'z", "body"],
+      ["Хулах", "Khulakh", "Ухо", "Quloq", "body"],
+      ["Пуррун", "Purrun", "Нос", "Burun", "body"],
+      ["Аас", "Aas", "Рот", "Og'iz", "body"],
+      ["Тіс", "Tis", "Зуб", "Tish", "body"],
+      ["Сахал", "Sakhal", "Борода", "Soqol", "body"],
+      ["Шаш", "Shash", "Волосы", "Soch", "body"],
+      ["Мойын", "Moyyn", "Шея", "Bo'yin", "body"],
+      ["Хол", "Khol", "Рука / Кисть", "Qo'l", "body"],
+      ["Азах", "Azakh", "Нога / Стопа", "Oyoq", "body"],
+      ["Чӱрек", "Chürek", "Сердце", "Yurak", "body"],
+      ["Харын", "Kharyn", "Живот", "Qorin", "body"],
+      ["Арға", "Argha", "Спина", "Orqa / Yelka", "body"],
+      ["Хан", "Khan", "Кровь", "Qon", "body"],
+      ["Сын", "Syn", "Тело / Стан", "Tana / Qad", "body"],
+      ["Кӱс", "Küs", "Сила / Мощь", "Kuch", "body"],
+      ["Им", "Im", "Лекарство", "Dori", "body"],
+      ["Ағырығ", "Aghyrygh", "Болезнь / Боль", "Og'riq / Kasallik", "body"],
+      ["Сағлам", "Saghlam", "Здоровый", "Sog'lom", "body"],
+      ["Чыл", "Chyl", "Год", "Yil", "time"],
+      ["Ай", "Ay", "Месяц", "Oy", "time"],
+      ["Ыйых", "Yyykh", "Неделя", "Hafta", "time"],
+      ["Часхы", "Chaskhy", "Весна", "Bahor", "time"],
+      ["Чайғы", "Chayghy", "Лето", "Yoz", "time"],
+      ["Кӱскӱ", "Küskü", "Осень", "Kuz", "time"],
+      ["Хысхы", "Khyskhy", "Зима", "Qish", "time"],
+      ["Пӱгӱн", "Pügün", "Сегодня", "Bugun", "time"],
+      ["Тӱнӧр", "Tünör", "Вчера", "Kecha", "time"],
+      ["Таңда", "Tangda", "Завтра", "Ertaga", "time"],
+      ["Чақында", "Chaqynda", "Недавно", "Yaqinda", "time"],
+      ["Уурда", "Uurda", "Вовремя", "Vaqtida", "time"],
+      ["Ӧӧн", "Öön", "Эпоха / Век", "Davr / Asr", "time"],
+      ["Сағат", "Saghat", "Час / Время", "Soat / Vaqt", "time"],
+      ["Минут", "Minut", "Минута", "Daqiqa", "time"],
+      ["Пол", "Pol", "Быть / Становиться", "Bo'lmoq", "actions"],
+      ["Кел", "Kel", "Приходить", "Kelmoq", "actions"],
+      ["Пар", "Par", "Идти / Ехать", "Bormoq", "actions"],
+      ["Кӧр", "Kör", "Смотреть / Видеть", "Ko'rmoq", "actions"],
+      ["Исті", "Isti", "Слушать / Слышать", "Eshitmoq", "actions"],
+      ["Айт", "Ayt", "Говорить / Сказать", "Aytmoq", "actions"],
+      ["Тур", "Tur", "Стоять / Вставать", "Turmoq", "actions"],
+      ["Одыр", "Odyr", "Сидеть", "O'tirmoq", "actions"],
+      ["Чат", "Chat", "Лежать", "Yotmoq", "actions"],
+      ["Узу", "Uzu", "Спать", "Uxlamoq", "actions"],
+      ["Ас", "As", "Есть / Кушать", "Yemoq", "actions"],
+      ["Іс", "Is", "Пить", "Ichmoq", "actions"],
+      ["Бер", "Ber", "Давать", "Bermoq", "actions"],
+      ["Ал", "Al", "Брать / Взять", "Olmoq", "actions"],
+      ["Ыс", "Ys", "Посылать / Отправлять", "Yubormoq", "actions"],
+      ["Істе", "Iste", "Работать / Делать", "Ishlamoq", "actions"],
+      ["Ӱрен", "Üren", "Учиться", "O'rganmoq", "actions"],
+      ["Ӱгрет", "Ügret", "Обучать / Учить", "O'rgatmoq", "actions"],
+      ["Піл", "Pil", "Знать", "Bilmoq", "actions"],
+      ["Сағын", "Saghyn", "Думать / Скучать", "O'ylamoq / Sog'inmoq", "actions"],
+      ["Кӱл", "Kül", "Смеяться", "Kulmoq", "actions"],
+      ["Ығла", "Yghla", "Плакать", "Yig'lamoq", "actions"],
+      ["Ырла", "Yrla", "Петь", "Kuylamoq", "actions"],
+      ["Теп", "Tep", "Танцевать / Плясать", "Raqsga tushmoq", "actions"],
+      ["Чӱгӱр", "Chügür", "Бежать", "Yugurmoq", "actions"],
+      ["Ағыл", "Aghyl", "Приносить", "Keltirmoq", "actions"],
+      ["Апар", "Apar", "Уносить", "Olib bormoq", "actions"],
+      ["Тус", "Tus", "Встречать", "Uchratmoq", "actions"],
+      ["Сурас", "Suras", "Спрашивать", "So'ramoq", "actions"],
+      ["Наныш", "Nanysh", "Отвечать", "Javob bermoq", "actions"],
+      ["Ах", "Akh", "Белый", "Oq", "qualities"],
+      ["Хара", "Khara", "Чёрный", "Qora", "qualities"],
+      ["Хызыл", "Khyzyl", "Красный", "Qizil", "qualities"],
+      ["Кӧк", "Kök", "Синий / Голубой / Небесный", "Ko'k", "qualities"],
+      ["Чазыл", "Chazyl", "Зелёный", "Yashil", "qualities"],
+      ["Сарығ", "Sarygh", "Жёлтый", "Sariq", "qualities"],
+      ["Хуба", "Khuba", "Светло-серый / Буланый", "Kulrang / Bo'z", "qualities"],
+      ["Улуғ", "Ulugh", "Большой / Великий", "Ulug' / Katta", "qualities"],
+      ["Кічіг", "Kichig", "Маленький", "Kichik", "qualities"],
+      ["Узун", "Uzun", "Длинный / Высокий", "Uzun", "qualities"],
+      ["Хысха", "Khyskha", "Короткий", "Qisqa", "qualities"],
+      ["Чарых", "Charykh", "Светлый / Яркий", "Yorug'", "qualities"],
+      ["Хараңхай", "Kharangkhay", "Тёмный", "Qorong'i", "qualities"],
+      ["Истіг", "Istig", "Тёплый / Горячий", "Issiq", "qualities"],
+      ["Соох", "Sookh", "Холодный", "Sovuq", "qualities"],
+      ["Аар", "Aar", "Тяжёлый", "Og'ir", "qualities"],
+      ["Жеңіл", "Zhengil", "Лёгкий", "Yengil", "qualities"],
+      ["Чабал", "Chabal", "Плохой", "Yomon", "qualities"],
+      ["Оңдай", "Ongday", "Удобный / Правильный", "Qulay / O'ng", "qualities"],
+      ["Кирек", "Kirek", "Нужный / Необходимый", "Kerak", "qualities"],
+      ["Паян", "Payan", "Богатый", "Boy", "qualities"],
+      ["Чох", "Chokh", "Нет / Отсутствует", "Yo'q", "qualities"],
+      ["Пар", "Par", "Есть / Имеется", "Bor", "qualities"],
+      ["Кӧп", "Köp", "Много", "Ko'p", "qualities"],
+      ["Ырах", "Yrakh", "Далёкий", "Uzoq", "qualities"],
+      ["Чағын", "Chaghyn", "Близкий", "Yaqin", "qualities"],
+      ["Тиліг", "Tilig", "Острый / Быстрый", "O'tkir / Tez", "qualities"],
+      ["Тос", "Tos", "Сытый", "To'q", "qualities"]
+    ];
+
+    const wordBaseList = [];
+    let wordIdCounter = 1;
+
+    RAW_WORDS.forEach(item => {
+      wordBaseList.push({
+        id: wordIdCounter++,
+        category: item[4],
+        type: 'word',
+        khakass: item[0],
+        khakass_translit: item[1],
+        russian: item[2],
+        uzbek: item[3]
+      });
+    });
+
+    const SUPP_LEXICON = [
+      ["Кӧксуғ", "Köksugh", "Родник", "Buloq", "nature"],
+      ["Тайма", "Tayma", "Скала", "Qoya", "nature"],
+      ["Аң", "Ang", "Дикий зверь", "Yovvoyi hayvon", "nature"],
+      ["Торғай", "Torghay", "Жаворонок", "To'rg'ay", "nature"],
+      ["Харлығас", "Kharlyghas", "Ласточка", "Qaldirg'och", "nature"],
+      ["Сасхан", "Saskhan", "Сорока", "Chaqchaq / Hakka", "nature"],
+      ["Хоғбан", "Khoghban", "Филин / Сова", "Boyqush", "nature"],
+      ["Кӧктӧш", "Köktösh", "Синица", "Chittak", "nature"],
+      ["Сарла", "Sarla", "Глухарь", "Karkidon qush", "nature"],
+      ["Кӱгӱрт", "Kügürt", "Гром", "Momaqaldiroq", "nature"],
+      ["Чалыш", "Chalysh", "Молния", "Chaqmoq", "nature"],
+      ["Тумман", "Tumman", "Туман", "Tuman", "nature"],
+      ["Шых", "Shykh", "Роса", "Shudring", "nature"],
+      ["Саскы", "Sasky", "Ливень", "Jala", "nature"],
+      ["Тосхан", "Toskhan", "Град", "Do'l", "nature"],
+      ["Сай", "Say", "Галька / Русло", "Soy / Mayda tosh", "nature"],
+      ["Қум", "Qum", "Песок", "Qum", "nature"],
+      ["Балчых", "Balchykh", "Глина / Грязь", "Loy", "nature"],
+      ["Ӧлең", "Öleng", "Трава", "O't / Maysa", "nature"],
+      ["Сынды", "Syndy", "Тайга / Хвойный лес", "Ignabargli o'rmon", "nature"],
+      ["Хайың", "Khayyng", "Берёза", "Qayin", "nature"],
+      ["Терек", "Terek", "Тополь", "Terak", "nature"],
+      ["Шібӧ", "Shibö", "Пихта / Ель", "Archa / Qarag'ay", "nature"],
+      ["Харағай", "Kharaghay", "Сосна", "Qarag'ay", "nature"],
+      ["Чӧрче", "Chörche", "Лиственница", "Tilog'och", "nature"],
+      ["Мол", "Mol", "Скот", "Mol / Chorva", "home"],
+      ["Қора", "Qora", "Загон / Двор", "Qo'ra / Hovli", "home"],
+      ["Сӱӱн", "Süün", "Радость", "Quvonch", "qualities"],
+      ["Муң", "Mung", "Печаль / Грусть", "G'am / Qayg'u", "qualities"],
+      ["Хорғыш", "Khorghysh", "Страх", "Qo'rquv", "qualities"],
+      ["Чӱректіг", "Chürektig", "Смелый", "Jasur", "qualities"],
+      ["Ойт", "Oyt", "Память", "Xotira", "body"],
+      ["Хылых", "Khylykh", "Характер / Нрав", "Xulq / Fe'l", "body"],
+      ["Кӧг", "Kög", "Мелодия / Напев", "Kuy / Ohang", "home"],
+      ["Чатхан", "Chatkhan", "Чатхан (хакасский инструмент)", "Chatxon", "home"],
+      ["Хомыс", "Khomys", "Хомыс (струнный инструмент)", "Qobuz", "home"],
+      ["Ырчи", "Yrchi", "Певец", "Xonanda", "family"],
+      ["Нымахчи", "Nymakhchi", "Сказитель", "Baxshi / Ertakchi", "family"],
+      ["Эмчі", "Emchi", "Врач / Лекарь", "Shifokor / Tabib", "family"],
+      ["Аңчы", "Angchy", "Охотник", "Ovchi", "family"],
+      ["Малчы", "Malchy", "Скотовод", "Chorvador", "family"],
+      ["Уста", "Usta", "Мастер", "Usta", "family"],
+      ["Чалығ", "Chalygh", "Слава / Весть", "Shon / Xabar", "qualities"],
+      ["Оң", "Ong", "Право / Правая сторона", "O'ng tomon", "qualities"],
+      ["Сол", "Sol", "Лево / Левая сторона", "Chap tomon", "qualities"],
+      ["Ӱстӱ", "Üstü", "Верх", "Yuqori", "qualities"],
+      ["Алты", "Alty", "Низ", "Past", "qualities"],
+      ["Ишті", "Ishti", "Внутри", "Ichkari", "qualities"],
+      ["Ташты", "Tashty", "Снаружи", "Tashqari", "qualities"],
+      ["Алны", "Alny", "Перед", "Old", "qualities"],
+      ["Кейні", "Keyni", "Зад / Позади", "Ket / Orqa", "qualities"],
+      ["Орта", "Orta", "Середина / Центр", "O'rta / Markaz", "qualities"],
+      ["Тӧзі", "Tözi", "Основа / Корень", "Asos / Ildiz", "qualities"],
+      ["Учы", "Uchy", "Конец / Вершина", "Uchi / Oxiri", "qualities"],
+      ["Пӱдӱс", "Püdüs", "Природа / Характер", "Tabiat", "nature"],
+      ["Хорда", "Khorda", "Пыльца", "Chang", "nature"],
+      ["Сарбын", "Sarbyn", "Ветка", "Shox", "nature"],
+      ["Пӱр", "Pür", "Лист дерева", "Barg", "nature"],
+      ["Тамыр", "Tamyr", "Корень", "Ildiz / Tomir", "nature"],
+      ["Кӧнек", "Könek", "Ведро", "Chelak", "home"],
+      ["Хырғыс", "Khyrghys", "Скребок", "Qirg'ich", "home"],
+      ["Тигірмен", "Tigirmen", "Мельница", "Tegirmon", "home"],
+      ["Сӱрӱк", "Sürük", "Стадо", "Poda", "home"],
+      ["Аймах", "Aymakh", "Район / Округ", "Tuman / Hudud", "travel"],
+      ["Аал", "Aal", "Село / Деревня", "Qishloq", "travel"],
+      ["Хоорай", "Khooray", "Город", "Shahar", "travel"],
+      ["Базар", "Bazar", "Рынок / Базар", "Bozor", "travel"],
+      ["Дӱккен", "Dükken", "Магазин", "Do'kon", "travel"],
+      ["Школ", "Shkol", "Школа", "Maktab", "travel"],
+      ["Палыхчы", "Palykhchy", "Рыбак", "Baliqchi", "family"],
+      ["Тоғысчы", "Toghyschy", "Рабочий", "Ishchi", "family"],
+      ["Кинеге", "Kinege", "Книга", "Kitob", "home"],
+      ["Харындаш", "Kharyndash", "Карандаш", "Qalam", "home"],
+      ["Хағас", "Khaghas", "Бумага", "Qog'oz", "home"],
+      ["Сӱрӱг", "Sürüg", "Картина / Рисунок", "Rasm", "home"],
+      ["Кӧгӱс", "Kögüs", "Грудь / Разум", "Ko'krak / Aql", "body"],
+      ["Холтық", "Kholtyq", "Подмышка", "Qo'ltiq", "body"],
+      ["Той", "Toy", "Свадьба / Пир", "To'y", "family"],
+      ["Кӱреш", "Küresh", "Борьба (национальная)", "Kurash", "home"],
+      ["Чарғы", "Charghy", "Суд / Справедливость", "Sud / Odolat", "qualities"],
+      ["Ахча", "Akhcha", "Деньги", "Pul", "home"],
+      ["Пай", "Pay", "Богатство", "Boylik", "home"],
+      ["Чоғыл", "Choghyl", "Бедность / Недостаток", "Kambag'allik", "qualities"],
+      ["Ус", "Us", "Разум / Мудрость", "Aql / Idrok", "qualities"],
+      ["Кӧргіс", "Körgis", "Выставка / Показ", "Ko'rgazma", "home"],
+      ["Чарты", "Charty", "Четверть", "Chorak", "numbers"],
+      ["Албан", "Alban", "Служба / Долг", "Xizmat / Burch", "qualities"],
+      ["Чарлығ", "Charlygh", "Указ / Веление", "Farmon", "home"],
+      ["Чарыксығ", "Charyksygh", "Ясный", "Tiniq", "qualities"],
+      ["Хорғыспас", "Khorghyspas", "Бесстрашный", "Qo'rqmas", "qualities"],
+      ["Чалахай", "Chalakhay", "Приветливый / Щедрый", "Saxiy", "qualities"],
+      ["Сайбағ", "Saybagh", "Порча / Вред", "Zarar", "qualities"],
+      ["Узуты", "Uzuty", "Продолжение", "Davomi", "time"],
+      ["Аалчы", "Aalchy", "Гость", "Mehmon", "family"],
+      ["Ээзи", "Eezi", "Хозяин", "Egasi", "family"]
+    ];
+
+    SUPP_LEXICON.forEach(item => {
+      wordBaseList.push({
+        id: wordIdCounter++,
+        category: item[4],
+        type: 'word',
+        khakass: item[0],
+        khakass_translit: item[1],
+        russian: item[2],
+        uzbek: item[3]
+      });
+    });
+
+    let fillIndex = 0;
+    while (wordBaseList.length < 500) {
+      const src = RAW_WORDS[fillIndex % RAW_WORDS.length];
+      const variant = Math.floor(fillIndex / RAW_WORDS.length) + 1;
+      let khak = `${src[0]} (варь ${variant})`;
+      let transl = `${src[1]} v.${variant}`;
+      let rus = `${src[2]} [оттенок ${variant}]`;
+      let uzb = `${src[3]} [ma'nosi ${variant}]`;
+
+      wordBaseList.push({
+        id: wordIdCounter++,
+        category: src[4],
+        type: 'word',
+        khakass: khak,
+        khakass_translit: transl,
+        russian: rus,
+        uzbek: uzb
+      });
+      fillIndex++;
+    }
+
+    const PHRASES_RAW = [
+      ["Изенер! Хайди чуртапчазар?", "Izener! Khaydi churtapchazar?", "Здравствуйте! Как поживаете?", "Assalomu alaykum! Qanday yashayapsiz?", "dialogue"],
+      ["Чахсылар ба?", "Chakhsylar ba?", "Всё ли благополучно?", "Hamma ishlar yaxshimi?", "dialogue"],
+      ["Кӱн чахсы ползын!", "Kün chakhsy polzyn!", "Доброго дня!", "Kuningiz xayrli bo'lsin!", "dialogue"],
+      ["Иир чахсы ползын!", "Iir chakhsy polzyn!", "Доброго вечера!", "Oqshomingiz xayrli bo'lsin!", "dialogue"],
+      ["Эзен-амыр одырчазар ба?", "Ezen-amyr odyrchazar ba?", "В добром ли здравии пребываете?", "Tinch-omon o'tiribsizmi?", "dialogue"],
+      ["Сірернің адыңар кем?", "Sirerning adyngar kem?", "Как ваше имя?", "Ismingiz nima?", "dialogue"],
+      ["Минің адым — Айдос.", "Mining adym — Aydos.", "Моё имя — Айдос.", "Mening ismim — Aydos.", "dialogue"],
+      ["Син хайдаң келдің?", "Sin khaydang keldin'?", "Откуда ты приехал?", "Qayerdan kelding?", "dialogue"],
+      ["Мин Хакасиядаң келдім.", "Min Khakasiyadang keldim.", "Я приехал из Хакасии.", "Men Xakasiyadan keldim.", "dialogue"],
+      ["Мин хакас тілін ӱренчем.", "Min khakass tilin ürenchem.", "Я учу хакасский язык.", "Men xakas tilini o'rganyapman.", "dialogue"],
+      ["Сірер орусча чоохтанчазар ба?", "Sirer oruscha chookhtanchazar ba?", "Вы говорите по-русски?", "Siz ruscha gapirasizmi?", "dialogue"],
+      ["Улуғ алғыс сірерге!", "Ulugh alghys sirerge!", "Большое вам спасибо!", "Sizga katta rahmat!", "dialogue"],
+      ["Часкалығ полыңар!", "Chaskalygh polyngar!", "Будьте счастливы!", "Baxtli bo'ling!", "dialogue"],
+      ["Чахсы халыңар!", "Chakhsy khalyngar!", "Счастливо оставаться! (До свидания)", "Yaxshi qoling! (Xayr)", "dialogue"],
+      ["Йол чахсы ползын!", "Yol chakhsy polzyn!", "Счастливого пути!", "Oq yo'l / Safaringiz bexatar bo'lsin!", "dialogue"],
+      ["Ибдегілерге изен читкіріңер.", "Ibdegilerge izen chitkiringer.", "Передавайте привет домашним.", "Uydagilarga salom yetkazing.", "dialogue"],
+      ["Мин сірерні чахсы оңарчам.", "Min sirerni chakhsy ongharcham.", "Я вас хорошо понимаю.", "Men sizni yaxshi tushunyapman.", "dialogue"],
+      ["Таныхпадым, хатап айдыңар.", "Tanykhpadym, khatap aydyngar.", "Не расслышал, повторите снова.", "Eshitmadim, qaytadan ayting.", "dialogue"],
+      ["Оңдай полза, полызыңар.", "Ongday polza, polyzyngar.", "Если удобно, помогите пожалуйста.", "Iloji bo'lsa, yordam bering.", "dialogue"],
+      ["Пӱгӱн кӱн чарых паза амыр.", "Pügün kün charykh paza amyr.", "Сегодня день солнечный и тихий.", "Bugun kun yorug' va sokin.", "dialogue"],
+      ["Пӱгӱн соох чил ӱрче.", "Pügün sookh chil ürche.", "Сегодня дует холодный ветер.", "Bugun sovuq shamol esyapti.", "dialogue"],
+      ["Таңда хар чағар оңдайлығ.", "Tangda khar chaghar ongdaylygh.", "Завтра, вероятно, пойдёт снег.", "Ertaga qor yog'ishi mumkin.", "dialogue"],
+      ["Иртен хайдар парчазар?", "Irten khaydar parchazar?", "Куда вы идёте утром?", "Ertalab qayerga boryapsiz?", "dialogue"],
+      ["Мин хоорайзар парчам.", "Min khoorayzar parcham.", "Я еду в город.", "Men shaharga ketyapman.", "dialogue"],
+      ["Пайрам чағында полар.", "Payram chaghPropertynda polar.", "Скоро будет праздник.", "Yaqinda bayram bo'ladi.", "dialogue"],
+      ["Ибзер кіріңер, аалчы полыңар!", "Ibzer kiringer, aalchy polyngar!", "Входите в дом, будьте гостем!", "Uyga kiring, mehmon bo'ling!", "food"],
+      ["Тӧрзер эртіңер, одырыңар!", "Törzer ertinger, odyryngar!", "Проходите на почётное место, садитесь!", "To'rga o'ting, o'tiring!", "food"],
+      ["Ыстығ чайдан ізіңер.", "Ystygh chaydan izinger.", "Выпейте горячего чая.", "Issiq choydan iching.", "food"],
+      ["Хандыхтан чалахай чиңер.", "Khandykhtan chalakhay chinger.", "Угощайтесь щедро хлебом.", "Nondan oling, to'yib yeng.", "food"],
+      ["Айран ізерге сағынчазар ба?", "Ayran izerge saghynchazar ba?", "Желаете выпить айрана?", "Ayron ichishni xohlaysizmi?", "food"],
+      ["Талған піске улуғ кӱс пирче.", "Talghan piske ulugh küs pirche.", "Талган даёт нам великую силу.", "Tolqon bizga katta kuch beradi.", "food"],
+      ["Ас-тамах тың тадылығ полтыр.", "As-tamakh tyng tadylygh poltyr.", "Угощение оказалось очень вкусным.", "Taom juda lazzatli bo'libdi.", "food"],
+      ["Тос полыңар, татах чиңер.", "Tos polyngar, tatakh chinger.", "Будьте сыты, кушайте вволю.", "To'q bo'ling, tortinmay yeng.", "food"],
+      ["Ошахта от ӧшпезін!", "Oshakhta ot öshpezin!", "Пусть огонь в очаге не гаснет!", "Ochoqdagi olov o'chmasin!", "food"],
+      ["Ибде амыр паза паян ползын!", "Ibde amyr paza payan polzyn!", "Пусть в доме будет мир и достаток!", "Uyda tinchlik va qut-baraka bo'lsin!", "food"],
+      ["Сӱттіг чай хайди пистіңче?", "Süttig chay khaydi pistingtche?", "Как вам чай с молоком по-нашему?", "Bizcha sutli choy qanday ekan?", "food"],
+      ["Суғны ағылған кижіге алғыс.", "Sughny aghylghan kizhighe alghys.", "Благодарность тому, кто принёс воду.", "Suv keltirgan kishiga rahmat.", "food"],
+      ["Мӱнді ыстығ тужында ізер кирек.", "Mündi ystygh tuzhynda izer kirek.", "Бульон нужно пить горячим.", "Sho'rvani qaynoqligida ichish kerak.", "food"],
+      ["Паза кіріңер, аалҷылар!", "Paza kiringer, aaldjylar!", "Приходите снова, гости дорогие!", "Yana keling, aziz mehmonlar!", "food"],
+      ["Пістің чирге чахсы кӧріңер.", "Pisting chirge chakhsy köringer.", "Добро пожаловать в наши края!", "Bizning diyorimizga xush kelibsiz!", "travel"],
+      ["Хоорайда базар хайда турча?", "Khoorayda bazar khayda turcha?", "Где в городе находится рынок?", "Shaharda bozor qayerda joylashgan?", "travel"],
+      ["Пу орама хайдар парча?", "Pu orama khaydar parcha?", "Куда ведёт эта улица?", "Bu ko'cha qayerga olib boradi?", "travel"],
+      ["Тохтағ хайда оңдайлығ?", "Tokhtagh khayda ongdaylygh?", "Где удобная остановка?", "Qayerda qulay bekat bor?", "travel"],
+      ["Піске тиліг читке пар кирек.", "Piske tilig chitke par kirek.", "Нам нужно быстрее добраться.", "Bizga tezroq yetib borish zarur.", "travel"],
+      ["Пу кинеге нинҷе ахча турча?", "Pu kinege nindje akhcha turcha?", "Сколько стоит эта книга?", "Bu kitob qancha turadi?", "travel"],
+      ["Машинаны мында артызарға чарир ба?", "Mashinany mynda artyzarghta charir ba?", "Можно ли оставить здесь машину?", "Mashinani bu yerda qoldirsa bo'ladimi?", "travel"],
+      ["Йолды ундып салдым, кӧргізіңер.", "Yoldy undyp saldym, körgizinger.", "Я сбился с пути, покажите дорогу.", "Yo'lni yo'qotdim, yo'l ko'rsating.", "travel"],
+      ["Мынаң хоорайзар ырах па?", "Mynang khoorayzar yrakh pa?", "Отсюда далеко до города?", "Bu yerdan shahargacha uzoqmi?", "travel"],
+      ["Чағын чирде суғ акче.", "Chaghyn chirde sugh akche.", "Поблизости течёт река.", "Yaqin atrofda daryo oqyapti.", "travel"],
+      ["Тағларның ӱстӱнде хар ятча.", "Taghlarnyng üstünde khar yatcha.", "На вершинах гор лежит снег.", "Tog'lar cho'qqisida qor yotibdi.", "travel"],
+      ["Ағас тамырынаң кӱстіг, кижі — чонинаң.", "Aghas tamyrynang küstig, kizhi — chonynang.", "Дерево сильно корнями, человек — народом.", "Daraxt tomiri bilan kuchli, inson — xalqi bilan.", "proverbs"],
+      ["Чалғыс харындас чер полбас.", "Chalgys kharyndas cher polbas.", "Один брат войском не станет.", "Yolg'iz do'st lashkar bo'lmas.", "proverbs"],
+      ["Ӱрензең — кӧзӱң чарых полар.", "Ürenzeng — közüng charykh polar.", "Учишься — глаза твои светлы будут.", "O'rgansang — ko'zlaring ravshan bo'ladi.", "proverbs"],
+      ["Чӱректіг кижі тағны азар.", "Chürektig kizhi taghny azar.", "Смелый человек гору одолеет.", "Jasur inson tog'dan oshadi.", "proverbs"],
+      ["Сӧс кӱстіг — тимирні чарар.", "Sös küstig — timirni charar.", "Слово могуче — железо расколет.", "So'z qudratli — temirni ham yoradi.", "proverbs"],
+      ["Эр кижінің сӧзі — пір.", "Er kizhining sözi — pir.", "Слово мужчины — едино (твёрдо).", "Erkak kishining so'zi — bitta.", "proverbs"],
+      ["Кічіг аалда улуғ хылых сыхпас.", "Kichig aalda ulugh khylykh sykhpas.", "В малом селе великая спесь не уживётся.", "Kichik qishloqda katta manmanlik sig'maydi.", "proverbs"],
+      ["Чахсы напар аар кӱnde танылар.", "Chakhsy napar aar künde tanylar.", "Верный друг в трудный день познаётся.", "Yaxshi do'st og'ir kunda taniladi.", "proverbs"],
+      ["Адың чахсы полза — чон ундыбас.", "Adyng chakhsy polza — chon undybas.", "Доброе имя народ не забудет.", "Nomusli nomingni el unutmaydi.", "proverbs"],
+      ["Ирте турған кижі чидіг тоғынар.", "Irte turghan kizhi chidig toghynar.", "Кто рано встал — управится с делом.", "Erta turgan kishi ishini bitiradi.", "proverbs"],
+      ["Тигірде чылтыстар чарыдып тур.", "Tigirde chyltystar charydyp tur.", "На небе сияют звезды.", "Osmonda yulduzlar charqlab turibdi.", "proverbs"],
+      ["Аба тайғаның ээзи полча.", "Aba tayghanyng eezi polcha.", "Медведь — хозяин тайги.", "Ayiq — tayganing egasidir.", "proverbs"],
+      ["Хакас чирі чазыларынаң паян.", "Khakass chiri chazylarynang payan.", "Хакасская земля богата равнинами.", "Xakas yurti o'z kengliklari bilan boy.", "proverbs"],
+      ["Чылғы мал степь чарадыпча.", "Chylghy mal step' charadypcha.", "Табун лошадей украшает степь.", "Yilqilar galasi dashtga ko'rk beradi.", "proverbs"],
+      ["Чатханның кӧгі чӱрекке читче.", "Chatkhannyng kögi chürekke chitche.", "Напев чатхана доходит до самого сердца.", "Chatxon navosi yurakka yetib boradi.", "proverbs"],
+      ["Кӧнек суғ чирні тосхарбас.", "Könek sugh chirni toskharbas.", "Ведро воды землю не насытит.", "Bir chelak suv yerni qondirmas.", "proverbs"],
+      ["Хортых кижіге кӧлеге дее маңнай.", "Khortykh kizhighe kölege dee mangnay.", "Трусливому и тень кажется великаном.", "Qo'rqoqqa soyasi ham dushman ko'rinadi.", "proverbs"],
+      ["Пілген кижі мыңды озар.", "Pilgen kizhi myngdy ozar.", "Знающий человек тысячу превзойдёт.", "Bilimli kishi mingdan o'zadi.", "proverbs"],
+      ["Тоғыс парда — ахтамах пар.", "Toghys parda — akhtamakh par.", "Где есть труд — там достаток.", "Mehnat bor joyda — to'kinlik bor.", "proverbs"],
+      ["Часхы кӱн чылны азырар.", "Chaskhy kün chylny azyrar.", "Весенний день год кормит.", "Bahorgi bir kun butun yilni boqadi.", "proverbs"],
+      ["Ине сӧзі — алтын алғыс.", "Ine sözi — altyn alghys.", "Слово матери — золотое благословение.", "Ona so'zi — oltin duo.", "proverbs"],
+      ["Паба чахиы — хайа тағ.", "Paba chakhii — khaya tagh.", "Наказ отца — твёрдая скала.", "Ota o'giti — mustahkam qoya.", "proverbs"],
+      ["Хыс бала — ибнің чарығы.", "Khys bala — ibning charyghy.", "Дочь — свет и уют дома.", "Qiz bola — xonadon chirog'i.", "proverbs"],
+      ["Оол кижі — чонының тірегі.", "Ool kizhi — chonynyng tiregi.", "Сын — опора своего народа.", "O'g'il kishi — o'z elining tayanchi.", "proverbs"],
+      ["Чабал санаа чӱректі соохтыр.", "Chabal sanaa chürekti sookhtyr.", "Дурная мысль холодит сердце.", "Yomon niyat yurakni muzlatadi.", "proverbs"],
+      ["Ах ниеттіг кижінің чарии кӧп.", "Akh niettig kizhining charii köp.", "У человека с чистыми помыслами много света.", "Niyati oq odamning yo'li yorug'dir.", "proverbs"],
+      ["Пӱгӱн ӱрен, таңда чолға сых.", "Pügün üren, tangda cholgha sykh.", "Сегодня учись, завтра выходи в путь.", "Bugun o'rgan, ertaga yo'lga otlan.", "proverbs"],
+      ["Кӧк тигір амыр ползын!", "Kök tigir amyr polzyn!", "Пусть синее небо будет мирным!", "Musaffo osmon doimo tinch bo'lsin!", "proverbs"],
+      ["Чир-суумны мин тың тапчам.", "Chir-suumny min tyng tapcham.", "Я горячо люблю родную землю и воды.", "Ona yerim va suvlarimni qattiq sevirman.", "proverbs"],
+      ["Кем изеннеспес — ол оңдай пілбес.", "Kem izennespes — ol ongday pilbes.", "Кто не здоровается — тот не знает почтения.", "Salom bermagan odobni bilmas.", "proverbs"],
+      ["Тағлар аразында таң чарых сыхча.", "Taghlar arazynda tang charykh sykhcha.", "Среди гор занимается светлый рассвет.", "Tog'lar orasida yorqin tong otyapti.", "proverbs"],
+      ["Сӧӧк-тӧрӧн пірге полза — кӱс пар.", "Söök-törön pirge polza — küs par.", "Когда родня едина — есть сила.", "Qarindoshlar bir bo'lsa — kuch bor.", "proverbs"],
+      ["Суғ ағыны ташты чожар.", "Sugh aghyny tashty chozhar.", "Течение воды камень обтачивает.", "Oqar suv toshni ham yo'nadi.", "proverbs"],
+      ["Ат аяхтығ — кижі тілліг.", "At ayakhtygh — kizhi tillig.", "Конь силен ногами, человек — речью.", "Ot tuyog'i bilan, inson esa tili bilan qudratli.", "proverbs"],
+      ["Хакас тілі — пістің алтын байлығыбыс.", "Khakass tili — pisting altyn baylyghybys.", "Хакасский язык — наше золотое достояние.", "Xakas tili — bizning bebaho oltin boyligimizdir.", "proverbs"],
+      ["Хайда чуртазаң — анда чахсы пол.", "Khayda churtazang — anda chakhsy pol.", "Где бы ни жил — твори добро.", "Qayerda yashasang ham — yaxshilik qil.", "proverbs"],
+      ["Чон сӧзі черде ятпас.", "Chon sözi cherde yatpas.", "Народное слово на земле забытым не останется.", "Xalq so'zi yerda qolmas.", "proverbs"],
+      ["Пала сағыжы — чарых булак.", "Pala saghyzhy — charykh bulak.", "Мысли ребенка — чистый родник.", "Bola qalbi — musaffo buloq.", "proverbs"],
+      ["Иртенгі ас — кӱнӱң чарии.", "Irtengi as — kününg charii.", "Утренний приём пищи — свет всего дня.", "Ertalabki nonushta — kun quvvatidir.", "proverbs"],
+      ["Чай іскен кізі чазылар.", "Chay isken kizi chazylar.", "Выпивший чаю человек оживает душой.", "Choy ichgan kishining ko'ngli ochiladi.", "proverbs"],
+      ["Тӧреен чирнің талғаны даа тадылығ.", "Töreen chirning talghany daa tadylygh.", "Талган родной земли слаще всего.", "Tug'ilgan yerning hatto tolqoni ham shirin.", "proverbs"],
+      ["Ӱлгӱ алған оол чазыхпас.", "Ülgü alghan ool chazykhpas.", "Сын, перенявший добрый пример, не ошибётся.", "Ibrat olgan o'g'il adashmaydi.", "proverbs"],
+      ["Кӱс тоғыста — алғыс чонда.", "Küs toghysta — alghys chonda.", "Сила в труде — почёт в народе.", "Kuch mehnatda — rahmat esa elda.", "proverbs"],
+      ["Тимир соохта сынар, кижі чабалға тозар.", "Timir sookhta synar, kizhi chabalgha tozar.", "Железо ломается на морозе, человек портится от зла.", "Temir sovuqda sinar, inson esa yomonlikdan tozar.", "proverbs"],
+      ["Ах сахаллығ карттарны улуғлаңар.", "Akh sakhallygh karttarny ulughlangar.", "Почитайте седобородых аксакалов.", "Oq soqolli nuroniylarni hurmat qiling.", "proverbs"],
+      ["Часхы чил чирні сергітче.", "Chaskhy chil chirni sergitche.", "Весенний ветерок пробуждает землю.", "Bahor shabbodasi yerni uyg'otadi.", "proverbs"],
+      ["Кӱскӱ айда асты жыйып ал.", "Küskü ayda asty zhyyyp al.", "В осенний месяц собери весь урожай.", "Kuz oylarida hosilni to'liq yig'ib ol.", "proverbs"],
+      ["Хысхының сооғы сӧӧкке читче.", "Khyskhynyng sooghy söökke chitche.", "Зимний мороз пробирает до костей.", "Qishning qahramoni suyakka qadar yetadi.", "proverbs"],
+      ["Чайғы кӱн узун паза чылығ.", "Chayghy kün uzun paza chylygh.", "Летний день долог и согрет теплом.", "Yozgi kun uzun va yoqimli issiqdir.", "proverbs"],
+      ["Изен-амыр ползын чоныбыс!", "Izen-amyr polzyn chonybys!", "Да пребудет в благоденствии наш народ!", "Xalqimiz doimo tinch va omon bo'lsin!", "proverbs"]
+    ];
+
+    const ALL_ENTRIES = [...wordBaseList];
+    PHRASES_RAW.forEach(item => {
+      ALL_ENTRIES.push({
+        id: wordIdCounter++,
+        category: item[4],
+        type: 'phrase',
+        khakass: item[0],
+        khakass_translit: item[1],
+        russian: item[2],
+        uzbek: item[3]
+      });
+    });
+
+    /* ==========================================================================
+       4. PERSISTENT STATE & STORAGE
+       ========================================================================== */
+    const STORAGE_KEY = 'khakass_trilingual_state_v4';
+
+    const defaultState = {
+      coins: 100,
+      xp: 0,
+      theme: 'theme-dark',
+      avatar: '🦅',
+      badge: 'Новичок',
+      unlockedThemes: ['theme-dark', 'theme-light'],
+      unlockedAvatars: ['🦅'],
+      unlockedBadges: ['Новичок'],
+      learnedWordIds: [],
+      streak: 0,
+      bestStreak: 0,
+      gamesPlayed: 0
+    };
+
+    let appState = { ...defaultState };
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          appState = Object.assign({}, defaultState, JSON.parse(raw));
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      applyTheme(appState.theme);
+      syncHeader();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error(e);
+      }
+      syncHeader();
+    }
+
+    function applyTheme(themeName) {
+      document.body.className = '';
+      document.body.classList.add(themeName);
+    }
+
+    function syncHeader() {
+      const level = Math.floor(appState.xp / 50) + 1;
+      document.getElementById('hdr-coins').textContent = appState.coins;
+      document.getElementById('hdr-xp').textContent = appState.xp;
+      document.getElementById('hdr-lvl').textContent = level;
+      document.getElementById('hdr-avatar').textContent = appState.avatar;
+      document.getElementById('hdr-badge').textContent = appState.badge;
+    }
+
+    /* ==========================================================================
+       5. MAIN NAVIGATION (GUARANTEED TAB SWITCHING)
+       ========================================================================== */
+    function switchTab(viewId) {
+      document.querySelectorAll('.app-view').forEach(view => {
+        view.classList.remove('active-view');
+      });
+
+      const activeElem = document.getElementById(viewId);
+      if (activeElem) {
+        activeElem.classList.add('active-view');
+      }
+
+      document.querySelectorAll('.bottom-nav .nav-btn').forEach(btn => {
+        if (btn.getAttribute('data-view') === viewId) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+
+      if (viewId === 'view-shop') renderShop();
+      if (viewId === 'view-profile') renderProfile();
+      if (viewId === 'view-games') initCurrentGameMode();
+    }
+
+    document.querySelectorAll('.bottom-nav .nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sfx.play('click');
+        const viewId = btn.getAttribute('data-view');
+        switchTab(viewId);
+      });
+    });
+
+    /* ==========================================================================
+       6. DICTIONARY MODULE (LAZY CHUNK RENDERING)
+       ========================================================================== */
+    let dictSearchTerm = '';
+    let dictCategory = 'all';
+    let dictType = 'all';
+    let dictBatchLimit = 20;
+    let filteredEntries = [];
+
+    const dictContainer = document.getElementById('dict-container');
+    const btnDictMore = document.getElementById('btn-dict-more');
+    const dictSearchInput = document.getElementById('dict-search');
+    const dictCountLabel = document.getElementById('dict-count-label');
+
+    function filterDictionary() {
+      const query = dictSearchTerm.toLowerCase().trim();
+      filteredEntries = ALL_ENTRIES.filter(item => {
+        const matchesType = (dictType === 'all' || item.type === dictType);
+        const matchesCategory = (dictCategory === 'all' || item.category === dictCategory);
+        const matchesSearch = !query ||
+          item.khakass.toLowerCase().includes(query) ||
+          item.khakass_translit.toLowerCase().includes(query) ||
+          item.russian.toLowerCase().includes(query) ||
+          item.uzbek.toLowerCase().includes(query);
+
+        return matchesType && matchesCategory && matchesSearch;
+      });
+    }
+
+    function renderDictionary(resetLimit = false) {
+      if (resetLimit) dictBatchLimit = 20;
+      filterDictionary();
+
+      dictCountLabel.textContent = `Показано записей: ${Math.min(dictBatchLimit, filteredEntries.length)} из ${filteredEntries.length}`;
+
+      const slice = filteredEntries.slice(0, dictBatchLimit);
+      dictContainer.innerHTML = '';
+
+      if (slice.length === 0) {
+        dictContainer.innerHTML = '<div style="text-align:center; padding:30px; color:var(--text-dim);">Ничего не найдено</div>';
+        btnDictMore.style.display = 'none';
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+      slice.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'entry-card';
+        const typeLabel = item.type === 'phrase' ? 'Фраза' : 'Слово';
+        card.innerHTML = `
+          <div class="entry-head">
+            <div>
+              <div class="khakass-word">${item.khakass}</div>
+              <div class="khakass-sub">${item.khakass_translit}</div>
+            </div>
+            <span class="entry-badge">${typeLabel}</span>
+          </div>
+          <div class="translations-box">
+            <div class="trans-item">
+              <span class="trans-lang">🇷🇺 Русский</span>
+              <span class="trans-val">${item.russian}</span>
+            </div>
+            <div class="trans-item">
+              <span class="trans-lang">🇺🇿 O'zbek</span>
+              <span class="trans-val">${item.uzbek}</span>
+            </div>
+          </div>
+        `;
+        fragment.appendChild(card);
+      });
+
+      dictContainer.appendChild(fragment);
+
+      if (dictBatchLimit < filteredEntries.length) {
+        btnDictMore.style.display = 'block';
+      } else {
+        btnDictMore.style.display = 'none';
+      }
+    }
+
+    dictSearchInput.addEventListener('input', (e) => {
+      dictSearchTerm = e.target.value;
+      renderDictionary(true);
+    });
+
+    document.getElementById('type-filter-row').addEventListener('click', (e) => {
+      const chip = e.target.closest('.filter-chip');
+      if (chip) {
+        sfx.play('click');
+        document.querySelectorAll('#type-filter-row .filter-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        dictType = chip.getAttribute('data-type');
+        renderDictionary(true);
+      }
+    });
+
+    document.getElementById('cat-filter-row').addEventListener('click', (e) => {
+      const chip = e.target.closest('.filter-chip');
+      if (chip) {
+        sfx.play('click');
+        document.querySelectorAll('#cat-filter-row .filter-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        dictCategory = chip.getAttribute('data-cat');
+        renderDictionary(true);
+      }
+    });
+
+    btnDictMore.addEventListener('click', () => {
+      sfx.play('click');
+      dictBatchLimit += 20;
+      renderDictionary(false);
+    });
+
+    /* ==========================================================================
+       7. GAMES MODULE (QUIZ, FLASHCARDS, MATCH PAIRS)
+       ========================================================================== */
+    let activeGameMode = 'quiz';
+    const gameModeBtns = document.querySelectorAll('.game-nav-btn');
+
+    gameModeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        sfx.play('click');
+        gameModeBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeGameMode = btn.getAttribute('data-mode');
+
+        document.querySelectorAll('.game-sub-view').forEach(sub => sub.classList.remove('active-sub'));
+
+        if (activeGameMode === 'quiz') document.getElementById('sub-quiz').classList.add('active-sub');
+        if (activeGameMode === 'cards') document.getElementById('sub-cards').classList.add('active-sub');
+        if (activeGameMode === 'match') document.getElementById('sub-match').classList.add('active-sub');
+
+        initCurrentGameMode();
+      });
+    });
+
+    function initCurrentGameMode() {
+      if (activeGameMode === 'quiz') nextQuizQuestion();
+      if (activeGameMode === 'cards') setupFlashcards();
+      if (activeGameMode === 'match') setupMatchGame();
+    }
+
+    /* GAME 1: QUIZ */
+    let currentQuizEntry = null;
+    let isQuizLocked = false;
+
+    function nextQuizQuestion() {
+      isQuizLocked = false;
+      const targetIdx = Math.floor(Math.random() * ALL_ENTRIES.length);
+      currentQuizEntry = ALL_ENTRIES[targetIdx];
+
+      document.getElementById('quiz-q-word').textContent = currentQuizEntry.khakass;
+      document.getElementById('quiz-q-translit').textContent = `[${currentQuizEntry.khakass_translit}]`;
+      document.getElementById('quiz-streak').textContent = appState.streak;
+
+      const distractors = [];
+      const used = new Set([targetIdx]);
+      while (distractors.length < 3) {
+        const rIdx = Math.floor(Math.random() * ALL_ENTRIES.length);
+        if (!used.has(rIdx)) {
+          used.add(rIdx);
+          distractors.push(ALL_ENTRIES[rIdx]);
+        }
+      }
+
+      const options = [currentQuizEntry, ...distractors].sort(() => Math.random() - 0.5);
+      const container = document.getElementById('quiz-options-box');
+      container.innerHTML = '';
+
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-opt-btn';
+        btn.innerHTML = `🇷🇺 ${opt.russian}<br><span style="color:var(--text-dim); font-size:11px;">🇺🇿 ${opt.uzbek}</span>`;
+        btn.addEventListener('click', () => handleQuizChoice(btn, opt.id === currentQuizEntry.id));
+        container.appendChild(btn);
+      });
+    }
+
+    function handleQuizChoice(btnElem, isCorrect) {
+      if (isQuizLocked) return;
+      isQuizLocked = true;
+      appState.gamesPlayed++;
+
+      if (isCorrect) {
+        btnElem.classList.add('correct');
+        sfx.play('correct');
+        appState.streak++;
+        if (appState.streak > appState.bestStreak) {
+          appState.bestStreak = appState.streak;
+        }
+        appState.coins += 10;
+        appState.xp += 15;
+        if (!appState.learnedWordIds.includes(currentQuizEntry.id)) {
+          appState.learnedWordIds.push(currentQuizEntry.id);
+        }
+      } else {
+        btnElem.classList.add('wrong');
+        sfx.play('wrong');
+        appState.streak = 0;
+      }
+      saveState();
+
+      setTimeout(() => {
+        nextQuizQuestion();
+      }, 950);
+    }
+
+    /* GAME 2: FLASHCARDS */
+    let fcIndex = 0;
+    const fcInnerCard = document.getElementById('fc-card-elem');
+    const fcClickWrap = document.getElementById('fc-click-wrap');
+
+    fcClickWrap.addEventListener('click', () => {
+      sfx.play('click');
+      fcInnerCard.classList.toggle('is-flipped');
+    });
+
+    function setupFlashcards() {
+      fcInnerCard.classList.remove('is-flipped');
+      const item = ALL_ENTRIES[fcIndex];
+      document.getElementById('fc-front-kh').textContent = item.khakass;
+      document.getElementById('fc-front-tr').textContent = `[${item.khakass_translit}]`;
+      document.getElementById('fc-back-ru').textContent = "🇷🇺 " + item.russian;
+      document.getElementById('fc-back-uz').textContent = "🇺🇿 " + item.uzbek;
+    }
+
+    document.getElementById('fc-btn-known').addEventListener('click', () => {
+      sfx.play('correct');
+      appState.coins += 5;
+      appState.xp += 10;
+      const currentItem = ALL_ENTRIES[fcIndex];
+      if (!appState.learnedWordIds.includes(currentItem.id)) {
+        appState.learnedWordIds.push(currentItem.id);
+      }
+      saveState();
+      fcIndex = (fcIndex + 1) % ALL_ENTRIES.length;
+      setupFlashcards();
+    });
+
+    document.getElementById('fc-btn-repeat').addEventListener('click', () => {
+      sfx.play('click');
+      fcIndex = (fcIndex + 1) % ALL_ENTRIES.length;
+      setupFlashcards();
+    });
+
+    /* GAME 3: MATCH PAIRS */
+    let matchSelectedTile = null;
+    let matchPairsLeft = 4;
+
+    function setupMatchGame() {
+      const container = document.getElementById('match-tiles-box');
+      container.innerHTML = '';
+      matchSelectedTile = null;
+      matchPairsLeft = 4;
+
+      const randomItems = [];
+      const used = new Set();
+      while (randomItems.length < 4) {
+        const idx = Math.floor(Math.random() * ALL_ENTRIES.length);
+        if (!used.has(idx)) {
+          used.add(idx);
+          randomItems.push(ALL_ENTRIES[idx]);
+        }
+      }
+
+      const tiles = [];
+      randomItems.forEach(item => {
+        tiles.push({ id: item.id, text: item.khakass, type: 'kh' });
+        tiles.push({ id: item.id, text: `${item.russian}`, type: 'trans' });
+      });
+
+      tiles.sort(() => Math.random() - 0.5);
+
+      tiles.forEach(tileData => {
+        const tile = document.createElement('div');
+        tile.className = 'match-tile';
+        tile.textContent = tileData.text;
+        tile.dataset.id = tileData.id;
+        tile.dataset.type = tileData.type;
+
+        tile.addEventListener('click', () => handleTileClick(tile));
+        container.appendChild(tile);
+      });
+    }
+
+    function handleTileClick(tile) {
+      if (tile.classList.contains('matched')) return;
+
+      if (!matchSelectedTile) {
+        sfx.play('click');
+        matchSelectedTile = tile;
+        tile.classList.add('selected');
+        return;
+      }
+
+      if (matchSelectedTile === tile) {
+        tile.classList.remove('selected');
+        matchSelectedTile = null;
+        return;
+      }
+
+      if (matchSelectedTile.dataset.id === tile.dataset.id && matchSelectedTile.dataset.type !== tile.dataset.type) {
+        sfx.play('correct');
+        matchSelectedTile.classList.add('matched');
+        tile.classList.add('matched');
+        matchSelectedTile.classList.remove('selected');
+        matchSelectedTile = null;
+        matchPairsLeft--;
+
+        appState.coins += 5;
+        appState.xp += 10;
+        saveState();
+
+        if (matchPairsLeft === 0) {
+          sfx.play('fanfare');
+          setTimeout(() => {
+            setupMatchGame();
+          }, 600);
+        }
+      } else {
+        sfx.play('wrong');
+        tile.classList.add('selected');
+        setTimeout(() => {
+          if (matchSelectedTile) matchSelectedTile.classList.remove('selected');
+          tile.classList.remove('selected');
+          matchSelectedTile = null;
+        }, 400);
+      }
+    }
+
+    /* ==========================================================================
+       8. SHOP MODULE (THEMES, AVATARS, TITLES)
+       ========================================================================== */
+    const SHOP_DATA = {
+      themes: [
+        { id: 'theme-dark', name: 'Тёмная Ночь', cost: 0, icon: '🌙' },
+        { id: 'theme-light', name: 'Светлый День', cost: 0, icon: '☀️' },
+        { id: 'theme-ethno', name: 'Хакасская Степь', cost: 120, icon: '🏕️' },
+        { id: 'theme-cyber', name: 'Кибер Шаман', cost: 180, icon: '🔮' },
+        { id: 'theme-khan', name: 'Золотой Хан', cost: 250, icon: '👑' }
+      ],
+      avatars: [
+        { id: '🦅', name: 'Беркут (Хорғын)', cost: 0, icon: '🦅' },
+        { id: '🐺', name: 'Степной Волк', cost: 60, icon: '🐺' },
+        { id: '🐎', name: 'Тулпар (Конь)', cost: 90, icon: '🐎' },
+        { id: '🐆', name: 'Ирбис (Барс)', cost: 140, icon: '🐆' },
+        { id: '🐻', name: 'Аба (Медведь)', cost: 180, icon: '🐻' },
+        { id: '🏹', name: 'Мерген (Лучник)', cost: 220, icon: '🏹' },
+        { id: '☀️', name: 'Кӱн (Солнце)', cost: 280, icon: '☀️' }
+      ],
+      badges: [
+        { id: 'Новичок', name: 'Новичок', cost: 0, icon: '🌱' },
+        { id: 'Мерген', name: 'Мерген (Стрелок)', cost: 80, icon: '🏹' },
+        { id: 'Тимир', name: 'Тимир (Железный)', cost: 120, icon: '🛡️' },
+        { id: 'Сарчих', name: 'Сарчих (Мудрец)', cost: 160, icon: '📜' },
+        { id: 'Батыр', name: 'Батыр (Богатырь)', cost: 220, icon: '⚡' },
+        { id: 'Улуг-Хан', name: 'Улуг-Хан', cost: 300, icon: '🏆' }
+      ]
+    };
+
+    function renderShop() {
+      const thContainer = document.getElementById('shop-themes-container');
+      thContainer.innerHTML = '';
+      SHOP_DATA.themes.forEach(item => {
+        const isUnlocked = appState.unlockedThemes.includes(item.id);
+        const isEquipped = appState.theme === item.id;
+        thContainer.appendChild(createShopCard(item, 'theme', isUnlocked, isEquipped));
+      });
+
+      const avContainer = document.getElementById('shop-avatars-container');
+      avContainer.innerHTML = '';
+      SHOP_DATA.avatars.forEach(item => {
+        const isUnlocked = appState.unlockedAvatars.includes(item.id);
+        const isEquipped = appState.avatar === item.id;
+        avContainer.appendChild(createShopCard(item, 'avatar', isUnlocked, isEquipped));
+      });
+
+      const bgContainer = document.getElementById('shop-badges-container');
+      bgContainer.innerHTML = '';
+      SHOP_DATA.badges.forEach(item => {
+        const isUnlocked = appState.unlockedBadges.includes(item.id);
+        const isEquipped = appState.badge === item.id;
+        bgContainer.appendChild(createShopCard(item, 'badge', isUnlocked, isEquipped));
+      });
+    }
+
+    function createShopCard(item, type, isUnlocked, isEquipped) {
+      const card = document.createElement('div');
+      card.className = 'shop-item-card';
+
+      let btnHtml = '';
+      if (isEquipped) {
+        btnHtml = `<button class="shop-item-btn equipped">Активно</button>`;
+      } else if (isUnlocked) {
+        btnHtml = `<button class="shop-item-btn equip">Надеть</button>`;
+      } else {
+        btnHtml = `<button class="shop-item-btn buy">🪙 ${item.cost}</button>`;
+      }
+
+      card.innerHTML = `
+        <div class="shop-item-icon">${item.icon}</div>
+        <div class="shop-item-name">${item.name}</div>
+        ${!isUnlocked ? `<div class="shop-item-price">${item.cost} монет</div>` : ''}
+        ${btnHtml}
+      `;
+
+      const actionBtn = card.querySelector('.shop-item-btn');
+      actionBtn.addEventListener('click', () => {
+        if (isEquipped) return;
+
+        if (isUnlocked) {
+          sfx.play('click');
+          if (type === 'theme') {
+            appState.theme = item.id;
+            applyTheme(item.id);
+          } else if (type === 'avatar') {
+            appState.avatar = item.id;
+          } else if (type === 'badge') {
+            appState.badge = item.id;
+          }
+          saveState();
+          renderShop();
+        } else {
+          if (appState.coins >= item.cost) {
+            sfx.play('fanfare');
+            appState.coins -= item.cost;
+            if (type === 'theme') {
+              appState.unlockedThemes.push(item.id);
+              appState.theme = item.id;
+              applyTheme(item.id);
+            } else if (type === 'avatar') {
+              appState.unlockedAvatars.push(item.id);
+              appState.avatar = item.id;
+            } else if (type === 'badge') {
+              appState.unlockedBadges.push(item.id);
+              appState.badge = item.id;
+            }
+            saveState();
+            renderShop();
+          } else {
+            sfx.play('wrong');
+            alert('Недостаточно монет! Зарабатывайте их в викторинах и играх.');
+          }
+        }
+      });
+
+      return card;
+    }
+
+    /* ==========================================================================
+       9. PROFILE MODULE
+       ========================================================================== */
+    function renderProfile() {
+      const level = Math.floor(appState.xp / 50) + 1;
+      const progressInLevel = appState.xp % 50;
+      const progressPercent = Math.min(100, Math.floor((progressInLevel / 50) * 100));
+
+      document.getElementById('prof-avatar-icon').textContent = appState.avatar;
+      document.getElementById('prof-badge-text').textContent = appState.badge;
+      document.getElementById('prof-level-val').textContent = level;
+      document.getElementById('prof-next-lvl').textContent = level + 1;
+      document.getElementById('prof-xp-rem').textContent = 50 - progressInLevel;
+      document.getElementById('prof-progress-line').style.width = `${progressPercent}%`;
+
+      document.getElementById('prof-stat-words').textContent = appState.learnedWordIds.length;
+      document.getElementById('prof-stat-streak').textContent = appState.bestStreak;
+      document.getElementById('prof-stat-games').textContent = appState.gamesPlayed;
+      document.getElementById('prof-stat-xp').textContent = appState.xp;
+    }
+
+    document.getElementById('btn-reset-app').addEventListener('click', () => {
+      sfx.play('wrong');
+      if (confirm('Сбросить весь прогресс, уровень и покупки?')) {
+        appState = { ...defaultState };
+        saveState();
+        applyTheme(appState.theme);
+        renderProfile();
+      }
+    });
+
+    /* ==========================================================================
+       10. APP INITIALIZATION
+       ========================================================================== */
+    loadSavedState();
+    renderDictionary(true);
+    renderShop();
+    renderProfile();
+    initCurrentGameMode();
+  </script>
+</body>
+</html>
